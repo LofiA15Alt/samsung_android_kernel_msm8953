@@ -142,7 +142,7 @@ jobs:
           sudo apt-get -o Acquire::Retries=3 update
           sudo apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
             build-essential bc bison flex libssl-dev libelf-dev \
-            device-tree-compiler python3 cpio xz-utils bzip2 git wget binutils
+            device-tree-compiler python3 cpio xz-utils bzip2 git wget binutils binutils-aarch64-linux-gnu
           sudo apt-get -o Acquire::Retries=3 install -y --no-install-recommends python2 || echo "python2 not available, using python3"
 
       # The original author's build_kernel.sh builds with the Android GCC 4.9 toolchain
@@ -333,6 +333,14 @@ jobs:
           else
             STRIP="$(ls "$PWD"/toolchain/bin/aarch64-*-strip | head -n1)"
             find artifacts/modules -name '*.ko' -exec "$STRIP" --strip-debug {} \;
+          fi
+
+          # make pronto_wlan.ko from the original wlan.ko in out/
+          WLAN_KO="$(find out -name wlan.ko -print -quit)"
+          if [ -n "$WLAN_KO" ]; then
+            aarch64-linux-gnu-strip --strip-unneeded "$WLAN_KO" -o artifacts/modules/pronto_wlan.ko
+          else
+            echo "::warning::wlan.ko was not built, pronto_wlan.ko not created"
           fi
 
           echo "---- kernel modules built (file, size, vermagic) ----"
