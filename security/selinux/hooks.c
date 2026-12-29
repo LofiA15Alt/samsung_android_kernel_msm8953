@@ -850,11 +850,10 @@ static int selinux_set_mnt_opts(struct super_block *sb,
 	if (!strcmp(sb->s_type->name, "debugfs") ||
 	    !strcmp(sb->s_type->name, "tracefs") ||
 	    !strcmp(sb->s_type->name, "sysfs") ||
-		// [ SEC_SELINUX_PORTING_COMMON
 	    !strcmp(sb->s_type->name, "configfs") ||
-        // ] SEC_SELINUX_PORTING_COMMON
-	    !strcmp(sb->s_type->name, "pstore"))
-		sbsec->flags |= SE_SBGENFS;
+        !strcmp(sb->s_type->name, "pstore") ||
+        !strcmp(sb->s_type->name, "bpf"))
+            sbsec->flags |= SE_SBGENFS;
 
 	if (!sbsec->behavior) {
 		/*
